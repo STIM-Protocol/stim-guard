@@ -57,6 +57,18 @@ DEFAULT_CAPABILITY_SCOPES: FrozenSet[str] = frozenset(
         "stim_check",
     }
 )
+READ_ONLY_CAPABILITY_SCOPES: FrozenSet[str] = frozenset(
+    {
+        "initialize",
+        "notifications/initialized",
+        "tools/list",
+        "tools/call",
+        "brain_search",
+        "brain_read",
+        "brain_list",
+        "stim_check",
+    }
+)
 
 
 def _is_loopback_host(host: str) -> bool:
@@ -126,10 +138,11 @@ def _append_verified_ledger_entry(
     hmac_key: bytes,
     lock: threading.Lock,
 ) -> Dict[str, Any]:
-    """Append hash-chained HMAC entry, fsync, and verify written line SHA-256."""
+    """Append SSB-05 hash-chained HMAC entry, fsync, and verify written SHA-256."""
     with lock:
         ledger_path.parent.mkdir(parents=True, exist_ok=True)
         prev_sha = "0" * 64
+        seq = 1
         if ledger_path.exists():
             lines = [
                 ln
@@ -139,22 +152,27 @@ def _append_verified_ledger_entry(
             if lines:
                 last = json.loads(lines[-1])
                 prev_sha = str(last.get("entry_sha256", prev_sha))
+                seq = int(last.get("sequence", len(lines))) + 1
 
-        record = {
-            "timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "prev_sha256": prev_sha,
-            "event": event,
-        }
-        canonical = json.dumps(record, sort_keys=True, separators=(",", ":")).encode("utf-8")
-        entry_sha = hashlib.sha256(canonical).hexdigest()
-        sig = hmac.new(hmac_key, entry_sha.encode("ascii"), hashlib.sha256).hexdigest()
+        timestamp_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        canonical_payload = json.dumps(event, sort_keys=True, separators=(",", ":"))
+        content_sha256 = hashlib.sha256(canonical_payload.encode("utf-8")).hexdigest()
+        chain_material = f"{seq}:{timestamp_utc}:{prev_sha}:{content_sha256}"
+        entry_sha = hashlib.sha256(chain_material.encode("utf-8")).hexdigest()
+        sig = hmac.new(hmac_key, chain_material.encode("utf-8"), hashlib.sha256).hexdigest()
+
         envelope = {
-            **record,
+            "sequence": seq,
+            "timestamp_utc": timestamp_utc,
+            "prev_entry_sha256": prev_sha,
+            "content_sha256": content_sha256,
             "entry_sha256": entry_sha,
-            "hmac_sha256": sig,
+            "entry_hmac_sha256": sig,
+            "payload": event,
         }
-        serialized = json.dumps(envelope, sort_keys=True, separators=(",", ":"))
-        line_bytes = (serialized + "\n").encode("utf-8")
+        serialized = json.dumps(envelope, sort_keys=True) + "\n"
+        line_bytes = serialized.encode("utf-8")
+        expected_line_hash = hashlib.sha256(line_bytes).hexdigest()
 
         fd = os.open(ledger_path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
         try:
@@ -164,25 +182,11 @@ def _append_verified_ledger_entry(
         finally:
             os.close(fd)
 
-        # Read-back verification of the written SHA-256 digest.
-        read_lines = [
-            ln
-            for ln in ledger_path.read_text(encoding="utf-8").splitlines()
-            if ln.strip()
-        ]
-        last_written = json.loads(read_lines[-1])
-        recomputed = hashlib.sha256(
-            json.dumps(
-                {
-                    "timestamp_utc": last_written["timestamp_utc"],
-                    "prev_sha256": last_written["prev_sha256"],
-                    "event": last_written["event"],
-                },
-                sort_keys=True,
-                separators=(",", ":"),
-            ).encode("utf-8")
-        ).hexdigest()
-        if recomputed != entry_sha:
+        persisted_lines = ledger_path.read_text(encoding="utf-8").splitlines(keepends=True)
+        if not persisted_lines:
+            raise IOError("Evidence ledger empty after write")
+        observed_line_hash = hashlib.sha256(persisted_lines[-1].encode("utf-8")).hexdigest()
+        if observed_line_hash != expected_line_hash:
             raise IOError("Evidence ledger SHA-256 read-back verification failed")
         return envelope
 
@@ -192,10 +196,12 @@ class ProxyConfig:
     """Configuration for ``STIMSimplexProxy``."""
 
     auth_token_sha256: str
+    read_only_token_sha256: Optional[str] = None
     listen_host: str = "127.0.0.1"
     listen_port: int = 0
     upstream_url: Optional[str] = None
     capability_scopes: FrozenSet[str] = DEFAULT_CAPABILITY_SCOPES
+    read_only_scopes: FrozenSet[str] = READ_ONLY_CAPABILITY_SCOPES
     allowed_namespaces: FrozenSet[str] = frozenset({"antigravity", "ARBORETUM/Active"})
     telemetry_socket_path: Optional[Path] = None
     telemetry_hmac_key: Optional[bytes] = None
@@ -220,6 +226,10 @@ class ProxyConfig:
         self.auth_token_sha256 = _validate_sha256_hex(
             self.auth_token_sha256, "auth_token_sha256"
         )
+        if self.read_only_token_sha256 is not None:
+            self.read_only_token_sha256 = _validate_sha256_hex(
+                self.read_only_token_sha256, "read_only_token_sha256"
+            )
         if self.upstream_url is not None:
             parsed = urllib.parse.urlparse(self.upstream_url)
             if parsed.scheme not in ("http", "https") or not parsed.hostname:
@@ -308,15 +318,22 @@ class STIMSimplexProxy:
         os.chmod(tmp, 0o600)
         os.replace(tmp, self.config.alert_receipt_path)
 
-    def _verify_auth(self, headers: Any) -> bool:
+    def _authenticate(self, headers: Any) -> Optional[str]:
+        """Verify Bearer token via constant-time SHA-256 digest and return principal role."""
         auth = headers.get("Authorization", "")
         if not isinstance(auth, str) or not auth.startswith("Bearer "):
-            return False
+            return None
         token = auth[len("Bearer ") :].strip()
         if not token:
-            return False
+            return None
         digest = hashlib.sha256(token.encode("utf-8")).hexdigest()
-        return hmac.compare_digest(digest, self.config.auth_token_sha256)
+        if hmac.compare_digest(digest, self.config.auth_token_sha256):
+            return "full"
+        if self.config.read_only_token_sha256 and hmac.compare_digest(
+            digest, self.config.read_only_token_sha256
+        ):
+            return "read_only"
+        return None
 
     def _acquire_and_check_telemetry(self) -> Tuple[bool, str, Optional[Dict[str, Any]]]:
         frame: Optional[Dict[str, Any]] = None
@@ -412,7 +429,7 @@ class STIMSimplexProxy:
             return int(err.code), data
 
     def _process_mcp_request(
-        self, raw_body: bytes, content_type: str
+        self, raw_body: bytes, content_type: str, role: str = "full"
     ) -> Tuple[int, Dict[str, Any]]:
         try:
             payload = json.loads(raw_body.decode("utf-8"))
@@ -440,8 +457,13 @@ class STIMSimplexProxy:
             }
 
         # Capability allowlist check
-        if method not in self.config.capability_scopes:
-            self._record_ledger({"action": "DENY_METHOD", "method": method})
+        allowed_caps = (
+            self.config.read_only_scopes
+            if role == "read_only"
+            else self.config.capability_scopes
+        )
+        if method not in allowed_caps:
+            self._record_ledger({"action": "DENY_METHOD", "method": method, "role": role})
             return 403, {
                 "jsonrpc": "2.0",
                 "id": rpc_id,
@@ -450,8 +472,8 @@ class STIMSimplexProxy:
 
         tool_name = params.get("name") if method == "tools/call" else None
         if method == "tools/call":
-            if not isinstance(tool_name, str) or tool_name not in self.config.capability_scopes:
-                self._record_ledger({"action": "DENY_TOOL", "tool": tool_name})
+            if not isinstance(tool_name, str) or tool_name not in allowed_caps:
+                self._record_ledger({"action": "DENY_TOOL", "tool": tool_name, "role": role})
                 return 403, {
                     "jsonrpc": "2.0",
                     "id": rpc_id,
@@ -595,7 +617,7 @@ class STIMSimplexProxy:
                     )
                     return
 
-                if not proxy._verify_auth(self.headers):
+                if proxy._authenticate(self.headers) is None:
                     proxy._record_ledger({"action": "AUTH_FAIL_GET", "path": path})
                     self._send_json(401, {"error": "Unauthorized"})
                     return
@@ -628,14 +650,15 @@ class STIMSimplexProxy:
                     self._send_json(413, {"error": "Payload empty or exceeds max_request_bytes"})
                     return
 
-                if not proxy._verify_auth(self.headers):
+                role = proxy._authenticate(self.headers)
+                if role is None:
                     proxy._record_ledger({"action": "AUTH_FAIL_POST", "path": path})
                     self._send_json(401, {"error": "Unauthorized"})
                     return
 
                 raw_body = self.rfile.read(length)
                 status_code, resp = proxy._process_mcp_request(
-                    raw_body, self.headers.get("Content-Type", "application/json")
+                    raw_body, self.headers.get("Content-Type", "application/json"), role=role
                 )
                 self._send_json(status_code, resp)
 
