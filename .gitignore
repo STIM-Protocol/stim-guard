@@ -1,0 +1,36 @@
+# Python build & bytecode caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+.venv/
+venv/
+
+# Secrets, credentials, and private keys
+.env
+.env.*
+*.env
+*.pem
+*.key
+*.p12
+*.pfx
+*.token
+*.secret
+credentials*.json
+*credentials*.json
+*secret*
+
+# Local runtime sockets, telemetry frames, ledgers, alerts, and databases
+*.sock
+*.pid
+*.log
+*.sqlite
+*.sqlite3
+*.db
+stim_telemetry*.json
+halt_alert*.json
+*_ledger.jsonl
+evidence*.jsonl
