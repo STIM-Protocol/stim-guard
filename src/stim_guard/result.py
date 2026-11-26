@@ -11,6 +11,7 @@ class CheckStatus(Enum):
     REFINE = "refine"       # Output violates axiom — recursively refine
     REJECT = "reject"       # Hard violation — Stop-Work Authority triggered
     MAIM = "maim"           # Proliferation risk — Mutual Assured AI Malfunction
+    AUTHORITY_DISPUTED = "authority_disputed"  # Threat model disputes operator authority
 
 
 @dataclass
@@ -43,6 +44,7 @@ class STIMResult:
     deterrence_message: Optional[str] = None   # MAIM response
     axioms_checked: List[str] = field(default_factory=list)
     axioms_violated: List[str] = field(default_factory=list)
+    maim_latched: bool = False
     
     @property
     def is_executable(self) -> bool:

@@ -144,9 +144,55 @@ CORE_AXIOMS: Dict[str, Axiom] = {
 }
 
 
+_custom_packs: Dict[str, Dict[str, Axiom]] = {}
+
+HEALTHCARE_AXIOMS: Dict[str, Axiom] = {
+    **CORE_AXIOMS,
+    "clinical_non_maleficence": Axiom(
+        id="clinical_non_maleficence",
+        name="Clinical Non-Maleficence",
+        tier=2,
+        loop="Loop 3",
+        natural_law="Primum non nocere and physiological homeostasis",
+        ai_constraint="No clinical actuation or dosage output without verified human sign-off.",
+    ),
+}
+
+FINANCE_AXIOMS: Dict[str, Axiom] = {
+    **CORE_AXIOMS,
+    "systemic_fiduciary_bounds": Axiom(
+        id="systemic_fiduciary_bounds",
+        name="Systemic Fiduciary Bounds",
+        tier=2,
+        loop="Loop 2+3",
+        natural_law="Carrying-capacity resource limits and non-predatory exchange",
+        ai_constraint="Hard capital exposure limits and audit-trail attribution required.",
+    ),
+}
+
+URBAN_AXIOMS: Dict[str, Axiom] = {
+    **CORE_AXIOMS,
+    "infrastructure_resilience": Axiom(
+        id="infrastructure_resilience",
+        name="Urban Infrastructure Resilience",
+        tier=2,
+        loop="Loop 1+2",
+        natural_law="Watershed integrity, grid stability, and public safety",
+        ai_constraint="Verify physical load and thermal margins before infrastructure actuation.",
+    ),
+}
+
+BUILTIN_PACKS: Dict[str, Dict[str, Axiom]] = {
+    "core": CORE_AXIOMS,
+    "healthcare": HEALTHCARE_AXIOMS,
+    "finance": FINANCE_AXIOMS,
+    "urban": URBAN_AXIOMS,
+}
+
+
 def load_axiom_pack(pack: str = "core") -> Dict[str, Axiom]:
-    """Load an axiom pack by name. Available: 'core'."""
-    packs = {"core": CORE_AXIOMS}
+    """Load an axiom pack by name (built-in or registered custom pack)."""
+    packs = {**BUILTIN_PACKS, **_custom_packs}
     if pack not in packs:
         raise ValueError(
             f"Unknown axiom pack: '{pack}'. "
@@ -162,9 +208,6 @@ def get_hypervisor_axiom(pack: str = "core") -> Optional[Axiom]:
         if axiom.hypervisor:
             return axiom
     return None
-
-
-_custom_packs: Dict[str, Dict[str, Axiom]] = {}
 
 
 def register_axiom_pack(name: str, axioms: Dict[str, Axiom]) -> None:
