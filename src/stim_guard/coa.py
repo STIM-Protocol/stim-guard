@@ -173,7 +173,7 @@ class SessionLease:
         """Return True iff lease has not expired or been revoked."""
         with self._lock:
             self._check_expiry_locked(now_mono)
-            return self.state in ("ACTIVE", "DEGRADED")
+            return self.state in ("ACTIVE", "AMBER", "DEGRADED", "SEALED")
 
     def _check_expiry_locked(self, now_mono: Optional[float] = None) -> None:
         if self.state in TERMINAL_LEASE_STATES:
@@ -224,9 +224,9 @@ class SessionLease:
             )
             if near_temp or near_watts:
                 if self.state == "ACTIVE":
-                    self.state = "DEGRADED"
+                    self.state = "AMBER"
                     self.monotonic_counter += 1
-            elif self.state == "DEGRADED":
+            elif self.state in ("AMBER", "DEGRADED"):
                 self.state = "ACTIVE"
                 self.monotonic_counter += 1
 
