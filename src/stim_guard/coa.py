@@ -30,8 +30,8 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
 _B58_ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 _B58_MAP = {ch: idx for idx, ch in enumerate(_B58_ALPHABET)}
 
-TERMINAL_LEASE_STATES = frozenset({"REVOKED", "EXPIRED"})
-VALID_LEASE_STATES = frozenset({"ACTIVE", "DEGRADED", "REVOKED", "EXPIRED"})
+TERMINAL_LEASE_STATES = frozenset({"REVOKED", "EXPIRED", "SUSPENDED"})
+VALID_LEASE_STATES = frozenset({"ACTIVE", "DEGRADED", "AMBER", "SEALED", "REVOKED", "EXPIRED", "SUSPENDED"})
 
 
 def b58encode(data: bytes) -> str:
@@ -300,12 +300,20 @@ def issue_coa(
 
     manifest_sha = canonical_manifest_sha256(manifest) if manifest is not None else None
     artifact_digests: List[str] = []
-    if manifest and isinstance(manifest.get("files"), list):
-        artifact_digests = [
-            str(entry["sha256"])
-            for entry in manifest["files"]
-            if isinstance(entry, dict) and entry.get("sha256")
-        ]
+    if manifest:
+        files_obj = manifest.get("files")
+        if isinstance(files_obj, list):
+            artifact_digests = [
+                str(entry["sha256"])
+                for entry in files_obj
+                if isinstance(entry, dict) and entry.get("sha256")
+            ]
+        elif isinstance(files_obj, dict):
+            artifact_digests = [
+                str(entry["sha256"])
+                for _path, entry in sorted(files_obj.items())
+                if isinstance(entry, dict) and entry.get("sha256")
+            ]
     merkle_root = compute_merkle_root(artifact_digests)
 
     sample = telemetry_frame.get("sample", {}) if isinstance(telemetry_frame, dict) else {}
