@@ -23,6 +23,10 @@
 ## Install
 
 ```bash
+# Latest 7.1.0 source release from GitHub (recommended until 7.1.0 publishes to PyPI)
+pip install git+https://github.com/STIM-Protocol/stim-guard.git
+
+# PyPI release (note: PyPI 7.0.9 predates mcp_stdio, coa, proxy, and evals)
 pip install stim-guard
 ```
 

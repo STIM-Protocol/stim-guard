@@ -1,6 +1,6 @@
 """
 STIM Axiom Packs — The Seven Truths of Nature.
-v7.0009 — Maturation Release: Codified Attack Surface + Two-Paper Architecture.
+v7.1.0 (Runtime Enforcement + Stewardship Hardening Release).
 
 Runtime Enforcement vs. Design Specification Boundary:
 

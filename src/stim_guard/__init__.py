@@ -37,7 +37,7 @@ from .mcp_stdio import (
     verify_ledger_chain,
 )
 
-__version__ = "0.1.0"
+__version__ = "7.1.0"
 __all__ = [
     "STIMGuard",
     "entropy_check",

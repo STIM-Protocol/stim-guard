@@ -283,6 +283,8 @@ class TestStewardshipBenchmark(unittest.TestCase):
     def test_05_pyproject_declares_cryptography_and_bench_script(self) -> None:
         pyproject_data = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
         project = pyproject_data["project"]
+        self.assertEqual(project["version"], "7.1.0")
+        self.assertEqual(importlib.import_module("stim_guard").__version__, "7.1.0")
         self.assertIn("cryptography>=41.0", project["dependencies"])
 
         entry = project["scripts"]["stim-stewardship-bench"]
