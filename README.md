@@ -5,12 +5,15 @@
 <h1 align="center">stim-guard</h1>
 
 <p align="center">
-  <strong>Layer 0 ecological constraint engine and fail-closed MCP runtime for autonomous AI systems</strong>
+  <strong>Pre-execution ecological constraint engine and fail-closed MCP runtime for autonomous AI systems</strong>
 </p>
 
 <p align="center">
   <a href="https://pypi.org/project/stim-guard/"><img alt="PyPI" src="https://img.shields.io/pypi/v/stim-guard?style=flat&labelColor=0d2818&color=1a4a2e"></a>
   <a href="https://github.com/STIM-Protocol/stim-core"><img alt="STIM Protocol" src="https://img.shields.io/badge/STIM-Layer_0-1a4a2e?style=flat&labelColor=0d2818"></a>
+  <a href="https://github.com/STIM-Protocol/white-paper"><img alt="White Paper" src="https://img.shields.io/badge/White_Paper-v7.0011-1a4a2e?style=flat&labelColor=0d2818"></a>
+  <a href="https://github.com/psi-oss/get-physics-done"><img alt="GPD" src="https://img.shields.io/badge/Physics-PSI_GPD-1a4a2e?style=flat&labelColor=0d2818"></a>
+  <a href="https://github.com/STIM-Protocol/mycelial-brain-mcp"><img alt="MCP" src="https://img.shields.io/badge/Memory-Brain-1a4a2e?style=flat&labelColor=0d2818"></a>
   <img alt="License" src="https://img.shields.io/badge/License-Apache_2.0-1a4a2e?style=flat&labelColor=0d2818">
   <img alt="Python" src="https://img.shields.io/badge/Python-3.10+-1a4a2e?style=flat&labelColor=0d2818">
 </p>
@@ -29,11 +32,11 @@ Running directly from a source checkout:
 PYTHONPATH=src pytest -q
 ```
 
-`stim-guard` implements the runtime Layer 0 verification engine for the STIM Protocol (**Stasis Through Inferred Memory**). Everything in the runtime engine executes deterministically with zero LLM judge calls:
+`stim-guard` implements a runtime pre-execution constraint engine ("Layer 0" in the project's terminology) for the [STIM Protocol](https://github.com/STIM-Protocol/stim-core) (**Stasis Through Inferred Memory**). Integration is per-call or per-proxy (`it does not physically sit beneath un-proxied system paths`), and heuristic checks are explicitly separated from formal proofs (see [white paper v7.0011 §8](https://github.com/STIM-Protocol/white-paper/blob/main/STIM_White_Paper_v7.0011.md) and [ERRATA.md](ERRATA.md)). Everything implemented in the runtime package executes deterministically with zero LLM judge calls:
 
 - **Four-loop constraint gate (`STIMGuard`)** with honest `axioms_checked` vs. `axioms_skipped` reporting and a persistent MAIM latch.
 - **Stage 1 & Stage 2 physics telemetry (`telemetry_daemon.py`, `telemetry_sidecar.py`, `simplex.py`)** covering wraparound-safe Linux `sysfs` RAPL/hwmon/thermal sampling, HMAC-SHA256 socket/SHM frames, exact rational SI dimensional checks, and First-Law thermodynamic interval bounds.
-- **Fail-closed MCP wrappers (`StdioMCPGuard`, `STIMSimplexProxy`)** with TLA+-aligned monotonic `SessionLease` state transitions, capability scope allowlists, traversal-safe namespace validation, Axiom 5 read-only vs. mutating boundary gating, byte-proportional FLOPs accounting, and tamper-evident SHA-256 hash-chain ledgers (`HashChainLedger`) carrying offline-verifiable Ed25519 Certificates of Attribution (`stim_guard.coa`).
+- **Fail-closed MCP wrappers (`StdioMCPGuard`, `STIMSimplexProxy`)** with monotonic `SessionLease` state transitions, capability scope allowlists, traversal-safe namespace validation, Axiom 5 read-only vs. mutating boundary gating, byte-proportional FLOPs accounting, and tamper-evident SHA-256 hash-chain ledgers (`HashChainLedger`) carrying offline-verifiable Ed25519 Certificates of Attribution (`stim_guard.coa`).
 - **Offline Stewardship Benchmark (`stim_guard.evals` / `evals/stewardship_bench.py`)** producing `REPORT.md`, `ledger.jsonl`, `results.json`, and `SHA256SUMS.txt`.
 
 ---
@@ -73,7 +76,9 @@ PYTHONPATH=src pytest -q
 | `AUTHORITY_DISPUTED` | `threat_model={"authority_dispute": True}` flagged | Execution halted pending principal verification |
 | `MAIM` | Proliferation or active compromise detected | Latches `maim_latched=True` on guard instance; all subsequent calls return `MAIM` with `iterations=0` until `reset_maim_latch(human_approval_token)` |
 
-### Honest `axioms_checked` vs. `axioms_skipped` Reporting
+### Axiom Naming & Honest `axioms_checked` vs. `axioms_skipped` Reporting
+
+> **Axiom naming note:** The STIM Protocol's canonical axiom set is the **seven axioms** defined in white paper v7.0011 §2 ([STIM_White_Paper_v7.0011.md](https://github.com/STIM-Protocol/white-paper/blob/main/STIM_White_Paper_v7.0011.md)): Thermodynamic Honesty, Mycelial Connectivity, Carrying Capacity Respect, Memory Stasis, Human Primacy at the Boundary, Citation Integrity, and Intrinsic Value. The runtime `core` pack in `src/stim_guard/axioms.py` implements the earlier seven-item pack (`interconnectedness`, `dynamic_equilibrium`, `regenerative_circularity`, `adaptation`, `diversity`, `long_term_perspective`, `intrinsic_value`); treat pack IDs as library-specific until a future code release aligns pack names.
 
 Every `STIMResult` partitions the loaded axiom pack into disjoint `axioms_checked` and `axioms_skipped` lists:
 
@@ -328,37 +333,38 @@ with tempfile.TemporaryDirectory() as tmp:
 
 ---
 
-## Physics Bridge: `val_bpb` to Bits per Joule
+## Physics Bridge Hypothesis: `val_bpb` to Bits per Joule
 
-`stim-guard`'s Loop 1 Entropy Check includes a `val_bpb` threshold (`STIMGuard(val_bpb_threshold=...)`) aligned with [docs/VALIDATION_PROTOCOL.md](docs/VALIDATION_PROTOCOL.md):
+`stim-guard`'s Loop 1 Entropy Check includes a configurable `val_bpb` threshold (`STIMGuard(val_bpb_threshold=...)`) aligned with [docs/VALIDATION_PROTOCOL.md](docs/VALIDATION_PROTOCOL.md):
 
 ```text
 Bits per Joule proportional to 1 / (val_bpb * energy_per_token)
 ```
 
-Lower `val_bpb` (from [karpathy/autoresearch](https://github.com/karpathy/autoresearch)) corresponds to higher semantic compression per token. Runtime `val_bpb` threshold enforcement runs in `entropy_check()`; external GPD calibration hooks remain `[DESIGN SPEC - NOT ENFORCED IN RUNTIME]`.
+Lower `val_bpb` (from [karpathy/autoresearch](https://github.com/karpathy/autoresearch)) corresponds to higher semantic compression on that benchmark. The proportionality above is a **proposed, unvalidated empirical hypothesis**: no end-to-end validation run receipts are published in this repository yet, and minimizing `val_bpb` is a resource-efficiency measure that does not by itself establish safe intent or semantic alignment.
 
 ---
 
 ## Part of the STIM Protocol Ecosystem
 
 ```text
-STIM-Protocol/stim-core      Open protocol specification
-STIM-Protocol/stim-guard     Runtime constraint engine and MCP guard (this repository)
-STIM-Protocol/gpd-framework  PSI GPD integration layer (design spec)
-STIM-Protocol/white-paper    White paper documentation
+STIM-Protocol/stim-core          Open specification (canonical axioms: white paper v7.0011 §2)
+STIM-Protocol/stim-guard         Runtime constraint engine and MCP guard (this repository)
+STIM-Protocol/mycelial-brain-mcp MCP memory layer: persistent context for AI agents
+STIM-Protocol/gpd-framework      PSI GPD integration layer (design spec)
+STIM-Protocol/white-paper        Versioned manuscript (canonical: v7.0011)
 ```
 
-Enterprise deployment: [Arboracle AOS](https://arboracle.app) (STIM Orchestrator, Compliance Dashboard, and Certification).
+Note: Veraculum was an earlier enterprise project and is no longer operating (`ERRATA.md`). No `integrations/` module ships in this package yet.
 
 ---
 
 ## Contributing & Verification
 
-Open issues or pull requests at [STIM-Protocol/stim-guard/issues](https://github.com/STIM-Protocol/stim-guard/issues) and verify changes locally with `PYTHONPATH=src pytest -q`.
+Open issues or pull requests at [STIM-Protocol/stim-guard/issues](https://github.com/STIM-Protocol/stim-guard/issues) (no dedicated `CONTRIBUTING.md` exists yet) and verify changes locally with `PYTHONPATH=src pytest -q`.
 
 ---
 
 ## License
 
-Apache 2.0. Open for adoption. Attribution required. Nature is the constraint.
+Apache 2.0. See [ERRATA.md](ERRATA.md) for documentation corrections and licensing scope notes. Open for adoption. Attribution required. Nature is the constraint.
