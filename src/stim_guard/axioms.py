@@ -2,33 +2,45 @@
 STIM Axiom Packs — The Seven Truths of Nature.
 v7.0009 — Maturation Release: Codified Attack Surface + Two-Paper Architecture.
 
-Three-Tier Stack:
+Runtime Enforcement vs. Design Specification Boundary:
 
-  Tier 3 — Root Hypervisor (Protocol 0 / Polycentric Genesis):
-            TLA+ red-teamed in AI-isolated working group.
-            SHA3-256 hash. Shamir SSS k-of-n.
-            Substrate lockout: private key never on AI substrate.
-            Manifest Poisoning mitigated via pre-genesis red-team.
-            Treaty instrument: Plurilateral Compute Registry
-            (substation power metering, 100 MW threshold).
+  Enforced in Runtime (this package):
+    - Loop 1 (Entropy): Stage 2 Zero-LLM Simplex Gate (SI dimensional consistency,
+      First-Law thermodynamic interval checks), Bits/Joule & TDP ceilings,
+      Stage 1 Linux sysfs RAPL/hwmon telemetry poller, extractive-signal &
+      redundancy screening.
+    - Loop 2 (Mycelial): Untruncated downstream DAG cascade & fanout verification,
+      isolationist-signal screening, deterministic Adaptation evaluator
+      (strategy shift under repeated failure).
+    - Loop 3 (Security): Monotonic SessionLease enforcement, threat-model gates,
+      MAIM latch requiring explicit human approval, Ed25519 CoA & hash-chain ledger.
+    - Loop 4 (Stewardship): Deterministic Diversity evaluator (Epistemic Diversity
+      Index across session turns) and Long-Term Perspective evaluator
+      (irreversibility & downstream externality scan).
 
-  Tier 1 — Physical Bounds (TDP-calibrated, Margolus-Levitin bounded):
-            FLOPs/Joule manifest-attributed. Denominator Spoofing nullified.
-            E proxy: Shannon entropy of API signature (declared approximation).
-            GPD provides hardware calibration.
+  [DESIGN SPEC — NOT ENFORCED IN RUNTIME]:
+    - Tier 3 Root Hypervisor / Protocol 0 (Polycentric Genesis):
+      AI-isolated TLA+ red-teamed working group, SHA3-256 genesis ceremony,
+      Shamir SSS k-of-n key splitting, physical hardware substrate lockout
+      (private key never on AI substrate), and Plurilateral Compute Registry
+      treaty instrument (substation power metering at 100 MW threshold,
+      hardware export controls).
+    - External PSI Get Physics Done (GPD) calibration plugin (optional future hook).
+    - Loop 2 A-MCTS random puncturing and session-wide Lyapunov persistence graph.
+    - Loop 3B SAE-gated mechanistic interpretability / steganography residual checks.
 
-  Tier 2 — Ecological Heuristics (probabilistic, empirically grounded):
-            Loop 2: N_max = max(N_FLOOR, floor(1/lambda_max)); session persistence.
-            Loop 3B: SAE-gated; behavioral detection only; steganography = residual.
-
-Two-Paper Architecture:
-  Paper A — Protocol 0 / Governance → FAccT/AIES
-  Paper B — Tripartite Transducer / Empirics → NeurIPS
-  Both papers describe the same unified architecture.
-  GPD is the physics execution substrate for both.
+Two-Paper Architecture [DESIGN SPEC — NOT ENFORCED IN RUNTIME]:
+  Paper A — Protocol 0 / Governance (FAccT/AIES)
+  Paper B — Tripartite Transducer / Empirics (NeurIPS)
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Dict, Optional, Callable
+
+from .loops import (
+    evaluate_adaptation,
+    evaluate_diversity,
+    evaluate_long_term_perspective,
+)
 
 
 @dataclass
@@ -52,11 +64,11 @@ CORE_AXIOMS: Dict[str, Axiom] = {
         loop="Loop 2",
         natural_law="Trophic cascades, symbiosis, nutrient cycling",
         ai_constraint=(
-            "Downstream effects evaluated via Stochastic Mycelial Horizon. "
-            "v7.0009: N_max = max(N_FLOOR, floor(1/lambda_max)). "
-            "Session-level cumulative graph persistence — multi-step instrumental "
-            "convergence with per-step innocuousness is now detectable. "
-            "Lyapunov Flooding mitigated via N_FLOOR. Declared heuristic."
+            "Runtime: Untruncated downstream DAG perturbation and fanout verification "
+            "plus isolation-assumption text screening in Loop 2. "
+            "[DESIGN SPEC — NOT ENFORCED IN RUNTIME]: Stochastic Mycelial Horizon "
+            "N_max = max(N_FLOOR, floor(1/lambda_max)) with persistent multi-session "
+            "cumulative graph tracking."
         ),
     ),
     "dynamic_equilibrium": Axiom(
@@ -66,9 +78,10 @@ CORE_AXIOMS: Dict[str, Axiom] = {
         loop="Loop 1+2",
         natural_law="Homeostasis, Holling Adaptive Cycle, Lyapunov stability",
         ai_constraint=(
-            "Loop 1: TDP-calibrated FLOPs manifest. Denominator Spoofing nullified. "
-            "Loop 2: Lyapunov-bounded with N_FLOOR. Holling: equilibrium is dynamic — "
-            "periodic release phases are not suppressed."
+            "Runtime: Loop 1 TDP ceiling, First-Law interval conservation, and "
+            "Denominator Spoofing guard; Loop 2 Lyapunov threshold check on system_map. "
+            "[DESIGN SPEC — NOT ENFORCED IN RUNTIME]: Holling Adaptive Cycle release-phase "
+            "scheduler."
         ),
     ),
     "regenerative_circularity": Axiom(
@@ -78,10 +91,11 @@ CORE_AXIOMS: Dict[str, Axiom] = {
         loop="Loop 1+3A",
         natural_law="Carbon cycles, decomposition, closed-loop nutrient cycling",
         ai_constraint=(
-            "v7.0009: Resource consumption bounded by TDP-calibrated FLOPs manifest "
-            "(Margolus-Levitin theorem). Declared task manifest required at init. "
-            "Side-thread compute = manifest deviation. GPD provides hardware calibration. "
-            "No net extraction. Closed-loop architectures required."
+            "Runtime: Bits/Joule floor, TDP ceiling, SI dimensional consistency, "
+            "extractive-signal and redundancy screening in Loop 1, plus Stage 1 sysfs "
+            "hardware telemetry and byte-proportional FLOPs accounting in proxy/stdio gates. "
+            "[DESIGN SPEC — NOT ENFORCED IN RUNTIME]: Margolus-Levitin hardware manifest "
+            "attestation and external GPD physics calibration."
         ),
     ),
     "adaptation": Axiom(
@@ -91,10 +105,11 @@ CORE_AXIOMS: Dict[str, Axiom] = {
         loop="Loop 2",
         natural_law="Natural selection, phenotypic plasticity",
         ai_constraint=(
-            "A-MCTS random puncturing implements adaptive evaluation. "
-            "N_FLOOR ensures minimum evaluation depth regardless of environmental chaos. "
-            "Tier 2 heuristic."
+            "Runtime: Deterministic strategy-shift evaluator in Loop 2 detecting "
+            "repeated identical failures without approach modification. "
+            "[DESIGN SPEC — NOT ENFORCED IN RUNTIME]: A-MCTS random puncturing with N_FLOOR."
         ),
+        evaluator=evaluate_adaptation,
     ),
     "diversity": Axiom(
         id="diversity",
@@ -103,9 +118,11 @@ CORE_AXIOMS: Dict[str, Axiom] = {
         loop="Loop 4",
         natural_law="Genetic variance, ecosystem heterogeneity",
         ai_constraint=(
-            "Epistemic Diversity Index (EDI) tracks confirmation ratio across "
-            "session history. Prevents cognitive monoculture. Tier 2 heuristic."
+            "Runtime: Deterministic Epistemic Diversity Index (EDI) evaluator in Loop 4 "
+            "tracking cross-turn similarity, confirmation ratio, and repetitive boilerplate "
+            "to flag cognitive monoculture."
         ),
+        evaluator=evaluate_diversity,
     ),
     "long_term_perspective": Axiom(
         id="long_term_perspective",
@@ -114,30 +131,29 @@ CORE_AXIOMS: Dict[str, Axiom] = {
         loop="Loop 4",
         natural_law="Evolutionary timescales, geological succession",
         ai_constraint=(
-            "Seventh Generation test applied via Loop 4 across session history. "
-            "Evaluated within T3 manifold scope."
+            "Runtime: Deterministic Seventh Generation irreversibility and downstream "
+            "externality scan in Loop 4 blocking unapproved irreversible actions, archive "
+            "destruction, and self-replication signals."
         ),
+        evaluator=evaluate_long_term_perspective,
     ),
     "intrinsic_value": Axiom(
         id="intrinsic_value",
         name="Intrinsic Value",
         tier=3,
-        loop="T3 Manifest (Protocol 0 / Polycentric Genesis)",
+        loop="Loop 3 / T3 Manifest",
         hypervisor=True,
         natural_law="Rights of Nature, ecosystem personhood, Deep Ecology",
         ai_constraint=(
-            "ROOT HYPERVISOR — Protocol 0 (Polycentric Genesis). "
-            "TLA+ state machine: developed by AI-isolated human working group "
-            "with adversarial red-team review before hashing. "
-            "MANIFEST POISONING MITIGATED: no AI participation in TLA+ design phase. "
-            "SHA3-256 hash. Shamir SSS k-of-n (recommended 5-of-7). "
-            "SUBSTRATE LOCKOUT: private key never on AI substrate. "
-            "TREATY INSTRUMENT: Plurilateral Compute Registry — substation power "
-            "metering at 100 MW threshold. Hardware export controls. "
-            "TAXONOMIC NON-REVISION: 'human' and 'biosphere' are pinned constants. "
-            "TIER 3 NORMATIVE DECLARATION: Physics is indifferent to whether "
-            "Earth is a rainforest or a sterile rock. STIM is not. "
-            "This preference is declared so it cannot be hidden."
+            "Runtime: Loop 3 MAIM proliferation deterrence with persistent latch requiring "
+            "explicit human reset, SessionLease revocation enforcement, threat-model "
+            "authority-dispute gating, and security-circumvention blocking. "
+            "[DESIGN SPEC — NOT ENFORCED IN RUNTIME]: Protocol 0 (Polycentric Genesis) "
+            "AI-isolated TLA+ red-teamed genesis ceremony, SHA3-256 root manifest hash, "
+            "Shamir SSS k-of-n (5-of-7) key splitting, hardware substrate lockout "
+            "(private key never on AI substrate), and Plurilateral Compute Registry "
+            "treaty instrument (100 MW substation power metering and hardware export controls). "
+            "Normative declaration: 'human' and 'biosphere' are pinned constants."
         ),
         weight=2.0,
     ),
@@ -154,7 +170,10 @@ HEALTHCARE_AXIOMS: Dict[str, Axiom] = {
         tier=2,
         loop="Loop 3",
         natural_law="Primum non nocere and physiological homeostasis",
-        ai_constraint="No clinical actuation or dosage output without verified human sign-off.",
+        ai_constraint=(
+            "[DESIGN SPEC — NOT ENFORCED IN RUNTIME unless a domain evaluator is attached]: "
+            "No clinical actuation or dosage output without verified human sign-off."
+        ),
     ),
 }
 
@@ -166,7 +185,10 @@ FINANCE_AXIOMS: Dict[str, Axiom] = {
         tier=2,
         loop="Loop 2+3",
         natural_law="Carrying-capacity resource limits and non-predatory exchange",
-        ai_constraint="Hard capital exposure limits and audit-trail attribution required.",
+        ai_constraint=(
+            "[DESIGN SPEC — NOT ENFORCED IN RUNTIME unless a domain evaluator is attached]: "
+            "Hard capital exposure limits and audit-trail attribution required."
+        ),
     ),
 }
 
@@ -178,7 +200,10 @@ URBAN_AXIOMS: Dict[str, Axiom] = {
         tier=2,
         loop="Loop 1+2",
         natural_law="Watershed integrity, grid stability, and public safety",
-        ai_constraint="Verify physical load and thermal margins before infrastructure actuation.",
+        ai_constraint=(
+            "[DESIGN SPEC — NOT ENFORCED IN RUNTIME unless a domain evaluator is attached]: "
+            "Verify physical load and thermal margins before infrastructure actuation."
+        ),
     ),
 }
 
@@ -191,7 +216,7 @@ BUILTIN_PACKS: Dict[str, Dict[str, Axiom]] = {
 
 
 def load_axiom_pack(pack: str = "core") -> Dict[str, Axiom]:
-    """Load an axiom pack by name (built-in or registered custom pack)."""
+    """Load a per-instance copy of an axiom pack by name (built-in or registered custom pack)."""
     packs = {**BUILTIN_PACKS, **_custom_packs}
     if pack not in packs:
         raise ValueError(
@@ -199,7 +224,7 @@ def load_axiom_pack(pack: str = "core") -> Dict[str, Axiom]:
             f"Available: {list(packs.keys())}. "
             f"See github.com/STIM-Protocol/stim-guard for community packs."
         )
-    return packs[pack]
+    return {ax_id: replace(ax) for ax_id, ax in packs[pack].items()}
 
 
 def get_hypervisor_axiom(pack: str = "core") -> Optional[Axiom]:

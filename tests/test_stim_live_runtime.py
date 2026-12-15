@@ -42,8 +42,9 @@ def _http_json(url: str, *, method: str = "GET", body: dict | None = None, token
     if token is not None:
         headers["Authorization"] = f"Bearer {token}"
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     try:
-        with urllib.request.urlopen(req, timeout=5.0) as resp:
+        with opener.open(req, timeout=5.0) as resp:
             return int(resp.status), json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as err:
         with err:

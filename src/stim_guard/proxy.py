@@ -416,8 +416,9 @@ class STIMSimplexProxy:
             headers={"Content-Type": content_type or "application/json"},
             method="POST",
         )
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
         try:
-            with urllib.request.urlopen(req, timeout=5.0) as resp:
+            with opener.open(req, timeout=5.0) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
                 return int(resp.status), data
         except urllib.error.HTTPError as err:

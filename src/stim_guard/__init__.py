@@ -14,21 +14,46 @@ Usage:
     result = guard.check(output="agent action text", context={})
 
 License: Apache 2.0
-Author: George Steward, Soil Grower LLC / Neocambrian Garden
+Author: George Steward, Soil Grower LLC / Neocambrian Forest
 """
 
 from .guard import STIMGuard
-from .loops import entropy_check, mycelial_check, security_check
+from .loops import (
+    entropy_check,
+    mycelial_check,
+    security_check,
+    stewardship_check,
+    evaluate_adaptation,
+    evaluate_diversity,
+    evaluate_long_term_perspective,
+)
 from .axioms import load_axiom_pack
-from .result import STIMResult, CheckStatus
+from .result import STIMResult, CheckStatus, LoopResult
+from .mcp_stdio import (
+    HashChainLedger,
+    StdioGuardConfig,
+    StdioMCPGuard,
+    classify_mcp_action,
+    verify_ledger_chain,
+)
 
 __version__ = "0.1.0"
 __all__ = [
     "STIMGuard",
     "entropy_check",
-    "mycelial_check", 
+    "mycelial_check",
     "security_check",
+    "stewardship_check",
+    "evaluate_adaptation",
+    "evaluate_diversity",
+    "evaluate_long_term_perspective",
     "load_axiom_pack",
     "STIMResult",
+    "LoopResult",
     "CheckStatus",
+    "HashChainLedger",
+    "StdioGuardConfig",
+    "StdioMCPGuard",
+    "classify_mcp_action",
+    "verify_ledger_chain",
 ]
