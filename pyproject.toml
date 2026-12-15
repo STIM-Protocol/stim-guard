@@ -24,11 +24,16 @@ classifiers = [
     "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 requires-python = ">=3.10"
-dependencies = []
+dependencies = [
+    "cryptography>=41.0",
+]
+
+[project.scripts]
+stim-stewardship-bench = "stim_guard.evals.stewardship_bench:main"
 
 [project.optional-dependencies]
 dev = ["pytest>=7.0", "pytest-cov", "black", "mypy"]
-gpd = []  # PSI Get Physics Done integration — coming soon
+gpd = []  # PSI Get Physics Done integration (design spec, optional future hook)
 
 [project.urls]
 Homepage = "https://github.com/STIM-Protocol/stim-guard"

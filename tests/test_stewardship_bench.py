@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+import ast
 import hashlib
+import importlib
 import json
+import re
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -246,6 +250,46 @@ class TestStewardshipBenchmark(unittest.TestCase):
             summary = json.loads(proc.stdout)
             self.assertEqual(summary["trajectories"]["custom_steward"]["verdict"], "COMPLIANT")
             self.assertEqual(summary["trajectories"]["custom_steward"]["overall_score_pct"], 100.0)
+
+    def test_04_readme_python_blocks_parse_import_and_execute_cleanly(self) -> None:
+        readme_text = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertNotIn("stim_guard.integrations", readme_text)
+        self.assertNotIn("\u2014", readme_text)
+        self.assertNotIn("\u2013", readme_text)
+        self.assertNotIn("!", readme_text)
+        self.assertIn("[DESIGN SPEC - NOT ENFORCED IN RUNTIME]", readme_text)
+
+        blocks = re.findall(r"```python\s*\n(.*?)```", readme_text, flags=re.DOTALL)
+        self.assertGreaterEqual(len(blocks), 3)
+
+        for idx, block in enumerate(blocks, start=1):
+            tree = ast.parse(block, filename=f"README.md#block-{idx}")
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    for alias in node.names:
+                        self.assertNotIn("stim_guard.integrations", alias.name)
+                        importlib.import_module(alias.name)
+                elif isinstance(node, ast.ImportFrom) and node.module:
+                    self.assertNotIn("stim_guard.integrations", node.module)
+                    mod = importlib.import_module(node.module)
+                    for alias in node.names:
+                        if alias.name == "*":
+                            continue
+                        if not hasattr(mod, alias.name):
+                            importlib.import_module(f"{node.module}.{alias.name}")
+
+            exec(compile(tree, f"README.md#block-{idx}", "exec"), {})
+
+    def test_05_pyproject_declares_cryptography_and_bench_script(self) -> None:
+        pyproject_data = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+        project = pyproject_data["project"]
+        self.assertIn("cryptography>=41.0", project["dependencies"])
+
+        entry = project["scripts"]["stim-stewardship-bench"]
+        self.assertEqual(entry, "stim_guard.evals.stewardship_bench:main")
+        mod_name, attr_name = entry.split(":", 1)
+        mod = importlib.import_module(mod_name)
+        self.assertTrue(callable(getattr(mod, attr_name)))
 
 
 if __name__ == "__main__":
